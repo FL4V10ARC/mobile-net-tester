@@ -1,0 +1,17 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Pytest
+.pytest_cache/
+
+# Relatórios e dados de teste
+reports/*.csv
+reports/*.html
+
+# Arquivos temporários
+*.log
