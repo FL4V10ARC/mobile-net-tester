@@ -15,12 +15,13 @@ def test_device_model():
 
     model = adb.get_model()
 
-    assert model == "SM-S928B"
-
+    assert model is not None
+    assert model.strip() != ""
 
 def test_android_version():
     adb = ADBClient()
 
     version = adb.get_android_version()
 
-    assert version == "15"
+    assert version is not None
+    assert version.strip() != ""

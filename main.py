@@ -3,6 +3,7 @@
 from mobile_tester.adb import ADBClient
 from mobile_tester.network import get_network_info
 from mobile_tester.logger import save_network_data
+from mobile_tester.report import generate_html_report
 
 
 def main():
@@ -28,7 +29,8 @@ def main():
 
     print("\nRegistro salvo em reports/network_log.csv")
     print("==============================\n")
-
+    generate_html_report()
+    print("Relatório HTML gerado em reports/network_report.html")
 
 if __name__ == "__main__":
     main()
