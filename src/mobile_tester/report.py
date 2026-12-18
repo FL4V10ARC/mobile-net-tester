@@ -33,6 +33,7 @@ def generate_html_report(
             <td>{escape(record.get('rsrp', 'N/A'))}</td>
             <td>{escape(record.get('rsrq', 'N/A'))}</td>
             <td>{escape(record.get('rssnr', 'N/A'))}</td>
+            <td>{escape(record.get('latency_ms', 'N/A'))}</td>
         </tr>
         """
 
@@ -106,6 +107,7 @@ def generate_html_report(
         <th>RSRP</th>
         <th>RSRQ</th>
         <th>RSSNR</th>
+        <th>Latência (ms)</th>
     </tr>
     {history_rows}
 </table>

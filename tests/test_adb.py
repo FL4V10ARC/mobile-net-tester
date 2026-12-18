@@ -1,7 +1,8 @@
-
 from mobile_tester.adb import ADBClient
+from conftest import requires_device
 
 
+@requires_device
 def test_adb_connection():
     adb = ADBClient()
 
@@ -10,6 +11,7 @@ def test_adb_connection():
     assert "List of devices attached" in devices
 
 
+@requires_device
 def test_device_model():
     adb = ADBClient()
 
@@ -18,6 +20,8 @@ def test_device_model():
     assert model is not None
     assert model.strip() != ""
 
+
+@requires_device
 def test_android_version():
     adb = ADBClient()
 
