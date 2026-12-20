@@ -1,3 +1,4 @@
+
 import csv
 import os
 from datetime import datetime
@@ -19,12 +20,26 @@ def save_network_data(info, filename="reports/network_log.csv"):
         "rsrq",
         "rssnr",
         "latency_ms",
+        "reconnection_time_s",
         "rsrp_quality",
         "rsrq_quality",
         "rssnr_quality"
     ]
 
     file_exists = os.path.isfile(filename)
+
+    # Atualiza o cabeçalho preservando registros antigos.
+    if file_exists and os.path.getsize(filename) > 0:
+        with open(filename, "r", newline="", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            old_records = list(reader)
+            old_fields = reader.fieldnames or []
+
+        if old_fields != fieldnames:
+            with open(filename, "w", newline="", encoding="utf-8") as file:
+                writer = csv.DictWriter(file, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(old_records)
 
     with open(filename, "a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
@@ -41,6 +56,7 @@ def save_network_data(info, filename="reports/network_log.csv"):
             "rsrq": info.get("rsrq"),
             "rssnr": info.get("rssnr"),
             "latency_ms": info.get("latency_ms"),
+            "reconnection_time_s": info.get("reconnection_time_s"),
             **quality
         }
 

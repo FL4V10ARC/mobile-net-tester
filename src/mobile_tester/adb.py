@@ -24,6 +24,11 @@ class ADBClient:
         except subprocess.TimeoutExpired:
             raise RuntimeError("ADB command timed out")
 
+        except FileNotFoundError:
+            raise RuntimeError(
+                "ADB não encontrado. Verifique se o Android Platform Tools está instalado."
+            )
+
     def devices(self):
        return self.execute(["devices"])
 

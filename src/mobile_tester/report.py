@@ -34,6 +34,7 @@ def generate_html_report(
             <td>{escape(record.get('rsrq', 'N/A'))}</td>
             <td>{escape(record.get('rssnr', 'N/A'))}</td>
             <td>{escape(record.get('latency_ms', 'N/A'))}</td>
+	    <td>{escape(record.get('reconnection_time_s') or 'N/A')}</td>
         </tr>
         """
 
@@ -46,8 +47,10 @@ def generate_html_report(
         ("RSRQ", "rsrq"),
         ("Qualidade RSRQ", "rsrq_quality"),
         ("RSSNR", "rssnr"),
-        ("Qualidade RSSNR", "rssnr_quality")
-    ]
+        ("Qualidade RSSNR", "rssnr_quality"),
+        ("Latência (ms)", "latency_ms"),
+	("Tempo de reconexão (s)", "reconnection_time_s"),
+        ]
 
     rows = ""
 
@@ -108,6 +111,7 @@ def generate_html_report(
         <th>RSRQ</th>
         <th>RSSNR</th>
         <th>Latência (ms)</th>
+	<th>Reconexão (s)</th>
     </tr>
     {history_rows}
 </table>

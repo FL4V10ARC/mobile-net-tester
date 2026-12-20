@@ -19,7 +19,6 @@ def adb_device_connected():
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
 
-
 requires_device = pytest.mark.skipif(
     not adb_device_connected(),
     reason="Dispositivo Android não conectado via ADB"

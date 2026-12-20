@@ -1,4 +1,3 @@
-from mobile_tester.metrics import classify_metric
 import re
 import subprocess
 
@@ -108,7 +107,4 @@ def get_network_info():
         "rsrp": rsrp,
         "rsrq": rsrq,
         "rssnr": rssnr,
-        "rsrp_quality": classify_metric("rsrp", rsrp),
-        "rsrq_quality": classify_metric("rsrq", rsrq),
-        "rssnr_quality": classify_metric("rssnr", rssnr)
     }

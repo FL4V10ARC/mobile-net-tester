@@ -1,10 +1,12 @@
 
-
 from mobile_tester.adb import ADBClient
 from mobile_tester.network import get_network_info
 from mobile_tester.logger import save_network_data
 from mobile_tester.report import generate_html_report
-from mobile_tester.connectivity import measure_latency
+from mobile_tester.connectivity import (
+    measure_latency,
+    wait_for_reconnection
+)
 
 def main():
     print("\n===== MOBILE NET TESTER =====")
@@ -22,6 +24,8 @@ def main():
 
     latency = measure_latency()
     info["latency_ms"] = latency
+
+    info["reconnection_time_s"] = None
 
     print("\n--- REDE MÓVEL ---")
     for key, value in info.items():
