@@ -5,7 +5,7 @@ from mobile_tester.logger import save_network_data
 from mobile_tester.report import generate_html_report
 from mobile_tester.connectivity import (
     measure_latency,
-    wait_for_reconnection
+    run_airplane_mode_cycle
 )
 
 def main():
@@ -26,6 +26,24 @@ def main():
     info["latency_ms"] = latency
 
     info["reconnection_time_s"] = None
+
+    answer = input(
+           "\nDeseja testar a reconexão ativando o modo avião? (s/n): "
+    ).strip().lower()
+
+    if answer == "s":
+        print("\nIniciando teste de reconexão...")
+        info["reconnection_time_s"] = run_airplane_mode_cycle()
+
+        if info["reconnection_time_s"] is not None:
+           print(
+               f"Reconexão concluída em "
+               f"{info['reconnection_time_s']} segundos."
+            )
+        else:
+           print("A rede não retornou dentro do tempo limite.")
+    else:
+        print("Teste de reconexão ignorado.")
 
     print("\n--- REDE MÓVEL ---")
     for key, value in info.items():

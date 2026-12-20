@@ -54,3 +54,57 @@ def wait_for_reconnection(timeout=60, interval=2):
         time.sleep(interval)
 
     return None
+
+def set_airplane_mode(enabled):
+    """Ativa ou desativa o modo avião pelo ADB."""
+    state = "enable" if enabled else "disable"
+    ADBClient().execute([
+        "shell", "cmd", "connectivity",
+        "airplane-mode", state
+    ])
+
+
+def set_mobile_data(enabled):
+    """Ativa ou desativa os dados móveis pelo ADB."""
+    state = "enable" if enabled else "disable"
+    ADBClient().execute([
+        "shell", "svc", "data", state
+    ])
+
+
+def run_airplane_mode_cycle(off_seconds=5, timeout=60):
+    """Mede a reconexão preservando as configurações originais."""
+
+    initial_airplane_state = get_airplane_mode_state()
+    initial_mobile_data_state = get_mobile_data_state()
+
+    if initial_airplane_state:
+        raise RuntimeError(
+            "O teste não pode começar com o modo avião ativado."
+        )
+
+    try:
+        set_airplane_mode(True)
+        time.sleep(off_seconds)
+
+    finally:
+        set_airplane_mode(initial_airplane_state)
+        set_mobile_data(initial_mobile_data_state)
+
+    return wait_for_reconnection(timeout=timeout)
+
+
+def get_airplane_mode_state():
+    """Retorna True se o modo avião estiver ativado."""
+    output = ADBClient().execute([
+        "shell", "settings", "get", "global", "airplane_mode_on"
+    ])
+    return output.strip() == "1"
+
+
+def get_mobile_data_state():
+    """Retorna True se os dados móveis estiverem ativados."""
+    output = ADBClient().execute([
+        "shell", "settings", "get", "global", "mobile_data"
+    ])
+    return output.strip() == "1"
