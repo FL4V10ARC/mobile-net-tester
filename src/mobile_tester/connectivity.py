@@ -83,13 +83,20 @@ def run_airplane_mode_cycle(off_seconds=5, timeout=60):
             "O teste não pode começar com o modo avião ativado."
         )
 
+    if not initial_mobile_data_state:
+        raise RuntimeError(
+            "O teste exige que os dados móveis estejam ativados."
+        )
+
     try:
         set_airplane_mode(True)
         time.sleep(off_seconds)
 
     finally:
-        set_airplane_mode(initial_airplane_state)
-        set_mobile_data(initial_mobile_data_state)
+        try:
+            set_airplane_mode(initial_airplane_state)
+        finally:
+            set_mobile_data(initial_mobile_data_state)
 
     return wait_for_reconnection(timeout=timeout)
 

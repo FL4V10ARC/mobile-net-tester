@@ -271,45 +271,6 @@ def test_run_airplane_mode_cycle_stops_if_airplane_is_active(monkeypatch):
         connectivity.run_airplane_mode_cycle()
 
 
-def test_run_airplane_mode_cycle_restores_mobile_data_disabled(monkeypatch):
-    mobile_data_calls = []
-
-    monkeypatch.setattr(
-        connectivity,
-        "get_airplane_mode_state",
-        lambda: False
-    )
-    monkeypatch.setattr(
-        connectivity,
-        "get_mobile_data_state",
-        lambda: False
-    )
-    monkeypatch.setattr(
-        connectivity,
-        "set_airplane_mode",
-        lambda enabled: None
-    )
-    monkeypatch.setattr(
-        connectivity,
-        "set_mobile_data",
-        lambda enabled: mobile_data_calls.append(enabled)
-    )
-    monkeypatch.setattr(
-        connectivity.time,
-        "sleep",
-        lambda seconds: None
-    )
-    monkeypatch.setattr(
-        connectivity,
-        "wait_for_reconnection",
-        lambda timeout: 3.5
-    )
-
-    connectivity.run_airplane_mode_cycle()
-
-    assert mobile_data_calls == [False]
-
-
 def test_run_airplane_mode_cycle_restores_mobile_data_enabled(monkeypatch):
     states = []
 
@@ -348,3 +309,58 @@ def test_run_airplane_mode_cycle_restores_mobile_data_enabled(monkeypatch):
 
     assert states == [True]
     assert elapsed == 3.5
+
+
+def test_run_airplane_mode_cycle_restores_mobile_data_if_airplane_restore_fails(monkeypatch):
+    mobile_data_calls = []
+
+    def simulate_airplane_failure(enabled):
+        if enabled is False:
+            raise RuntimeError("Falha ao restaurar modo avião")
+
+    monkeypatch.setattr(
+        connectivity,
+        "get_airplane_mode_state",
+        lambda: False
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "get_mobile_data_state",
+        lambda: True
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "set_airplane_mode",
+        simulate_airplane_failure
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "set_mobile_data",
+        lambda enabled: mobile_data_calls.append(enabled)
+    )
+    monkeypatch.setattr(
+        connectivity.time,
+        "sleep",
+        lambda seconds: None
+    )
+
+    with pytest.raises(RuntimeError):
+        connectivity.run_airplane_mode_cycle()
+
+    assert mobile_data_calls == [True]
+
+
+def test_run_airplane_mode_cycle_stops_if_mobile_data_is_disabled(monkeypatch):
+    monkeypatch.setattr(
+        connectivity,
+        "get_airplane_mode_state",
+        lambda: False
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "get_mobile_data_state",
+        lambda: False
+    )
+
+    with pytest.raises(RuntimeError, match="dados móveis"):
+        connectivity.run_airplane_mode_cycle()
