@@ -36,14 +36,20 @@ int main(int argc, char *argv[]) {
     }
 
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *fields[12];
+        char *fields[16];
         int count = 0;
 
-        char *token = strtok(line, ",\r\n");
+        line[strcspn(line, "\r\n")] = '\0';
 
-        while (token != NULL && count < 12) {
-            fields[count++] = token;
-            token = strtok(NULL, ",\r\n");
+        char *p = line;
+        fields[count++] = p;
+
+        while (*p != '\0' && count < 16) {
+            if (*p == ',') {
+                *p = '\0';
+                fields[count++] = p + 1;
+           }
+           p++;
         }
 
         if (count < 8) {
