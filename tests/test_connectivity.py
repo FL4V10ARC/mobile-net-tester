@@ -113,6 +113,42 @@ def test_run_airplane_mode_cycle(monkeypatch):
     assert mobile_data_calls == [True]
     assert elapsed == 3.5
 
+
+def test_run_mobile_data_cycle(monkeypatch):
+    mobile_data_calls = []
+
+    monkeypatch.setattr(
+        connectivity,
+        "get_airplane_mode_state",
+        lambda: False
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "get_mobile_data_state",
+        lambda: True
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "set_mobile_data",
+        lambda enabled: mobile_data_calls.append(enabled)
+    )
+    monkeypatch.setattr(
+        connectivity.time,
+        "sleep",
+        lambda seconds: None
+    )
+    monkeypatch.setattr(
+        connectivity,
+        "wait_for_reconnection",
+        lambda timeout: 3.5
+    )
+
+    elapsed = connectivity.run_mobile_data_cycle()
+
+    assert mobile_data_calls == [False, True]
+    assert elapsed == 3.5
+
+
 def test_set_airplane_mode(monkeypatch):
     calls = []
 

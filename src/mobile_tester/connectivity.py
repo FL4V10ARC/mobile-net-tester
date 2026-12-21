@@ -115,3 +115,29 @@ def get_mobile_data_state():
         "shell", "settings", "get", "global", "mobile_data"
     ])
     return output.strip() == "1"
+
+
+def run_mobile_data_cycle(off_seconds=5, timeout=60):
+    """Mede a reconexão após interromper os dados móveis."""
+
+    initial_airplane_state = get_airplane_mode_state()
+    initial_mobile_data_state = get_mobile_data_state()
+
+    if initial_airplane_state:
+        raise RuntimeError(
+            "O teste não pode começar com o modo avião ativado."
+        )
+
+    if not initial_mobile_data_state:
+        raise RuntimeError(
+            "O teste exige que os dados móveis estejam ativados."
+        )
+
+    try:
+        set_mobile_data(False)
+        time.sleep(off_seconds)
+
+    finally:
+        set_mobile_data(initial_mobile_data_state)
+
+    return wait_for_reconnection(timeout=timeout)

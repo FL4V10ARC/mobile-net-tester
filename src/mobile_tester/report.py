@@ -21,7 +21,30 @@ def generate_html_report(
     if not records:
         raise ValueError("O arquivo CSV não possui registros.")
 
+
     latest = records[-1]
+
+    latest_before = None
+    latest_after = None
+
+    if latest.get("phase") == "after" and len(records) >= 2:
+        previous = records[-2]
+
+        if previous.get("phase") == "before":
+            latest_before = previous
+            latest_after = latest
+
+    elif latest.get("phase") == "before":
+        latest_before = latest
+
+    else:
+        # Compatibilidade com registros antigos
+        latest_before = latest
+
+    # Compatibilidade com registros antigos sem a coluna phase
+    if latest_before is None and latest_after is None:
+        latest_before = latest
+
 
     history_rows = ""
 
@@ -52,11 +75,37 @@ def generate_html_report(
 	("Tempo de reconexão (s)", "reconnection_time_s"),
         ]
 
+
     rows = ""
 
     for label, key in fields:
-        value = escape(str(latest.get(key, "N/A")))
-        rows += f"<tr><th>{label}</th><td>{value}</td></tr>"
+        before_value = (
+            latest_before.get(key) if latest_before else None
+        )
+        after_value = (
+            latest_after.get(key) if latest_after else None
+        )
+
+        before_value = (
+            escape(str(before_value))
+            if before_value not in (None, "")
+            else "N/A"
+        )
+
+        after_value = (
+            escape(str(after_value))
+            if after_value not in (None, "")
+            else "N/A"
+        )
+
+        rows += f"""
+        <tr>
+            <th>{label}</th>
+            <td>{before_value}</td>
+            <td>{after_value}</td>
+        </tr>
+        """
+
 
     html = f"""
     <!DOCTYPE html>
@@ -97,8 +146,14 @@ def generate_html_report(
             <h1>Mobile Net Tester</h1>
             <p>Relatório da última coleta de rede móvel</p>
             <p>Total de registros: {len(records)}</p>
-            <h2>Última coleta</h2>
+
+<h2>Comparação: antes e depois do teste</h2>
 <table>
+    <tr>
+        <th>Métrica</th>
+        <th>Antes</th>
+        <th>Depois</th>
+    </tr>
     {rows}
 </table>
 

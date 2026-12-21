@@ -1,11 +1,14 @@
 
+import time
+
 from mobile_tester.adb import ADBClient
 from mobile_tester.network import get_network_info
 from mobile_tester.logger import save_network_data
 from mobile_tester.report import generate_html_report
 from mobile_tester.connectivity import (
     measure_latency,
-    run_airplane_mode_cycle
+    run_airplane_mode_cycle,
+    run_mobile_data_cycle
 )
 
 def main():
@@ -19,38 +22,69 @@ def main():
     for key, value in device.items():
         print(f"{key}: {value}")
 
-    # Coleta informações da rede
-    info = get_network_info()
 
-    latency = measure_latency()
-    info["latency_ms"] = latency
+    # Coleta os dados da rede antes do teste
+    info_before = get_network_info()
+    info_before["latency_ms"] = measure_latency()
+    info_before["reconnection_time_s"] = None
+    info_before["phase"] = "before"
 
-    info["reconnection_time_s"] = None
+    # Salva a primeira coleta no CSV
+    save_network_data(info_before)
 
+    print("\n--- TESTE DE CONECTIVIDADE ---")
     answer = input(
-           "\nDeseja testar a reconexão ativando o modo avião? (s/n): "
+        "\nEscolha o teste:\n"
+        "[a] Modo avião\n"
+        "[d] Dados móveis\n"
+        "[n] Não executar teste\n"
+        "Opção: "
     ).strip().lower()
 
-    if answer == "s":
-        print("\nIniciando teste de reconexão...")
-        info["reconnection_time_s"] = run_airplane_mode_cycle()
+    reconnection_time = None
+    test_executed = False
 
-        if info["reconnection_time_s"] is not None:
-           print(
-               f"Reconexão concluída em "
-               f"{info['reconnection_time_s']} segundos."
+    if answer == "a":
+        print("\nIniciando teste com modo avião...")
+        reconnection_time = run_airplane_mode_cycle()
+        test_executed = True
+
+    elif answer == "d":
+        print("\nIniciando teste com dados móveis...")
+        reconnection_time = run_mobile_data_cycle()
+        test_executed = True
+
+    elif answer == "n":
+        print("\nTeste ignorado.")
+
+    else:
+        print("\nOpção inválida. Nenhum teste executado.")
+
+    if test_executed:
+        if reconnection_time is not None:
+            print(
+                f"Reconexão concluída em "
+                f"{reconnection_time} segundos."
             )
         else:
-           print("A rede não retornou dentro do tempo limite.")
-    else:
-        print("Teste de reconexão ignorado.")
+            print("A rede não retornou dentro do tempo limite.")
 
-    print("\n--- REDE MÓVEL ---")
-    for key, value in info.items():
-        print(f"{key}: {value}")
+        # Aguarda a conexão estabilizar antes da nova medição
+        time.sleep(3)
 
-    # Salva os dados no CSV
-    save_network_data(info)
+        # Coleta os dados depois do teste
+        info_after = get_network_info()
+        info_after["latency_ms"] = measure_latency()
+        info_after["reconnection_time_s"] = reconnection_time
+        info_after["phase"] = "after"
+
+        # Salva a segunda coleta no CSV
+        save_network_data(info_after)
+
+        print("\n--- REDE MÓVEL APÓS O TESTE ---")
+        for key, value in info_after.items():
+            print(f"{key}: {value}")
+
 
     print("\nRegistro salvo em reports/network_log.csv")
     print("==============================\n")

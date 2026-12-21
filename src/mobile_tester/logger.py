@@ -23,7 +23,8 @@ def save_network_data(info, filename="reports/network_log.csv"):
         "reconnection_time_s",
         "rsrp_quality",
         "rsrq_quality",
-        "rssnr_quality"
+        "rssnr_quality",
+        "phase"
     ]
 
     file_exists = os.path.isfile(filename)
@@ -57,7 +58,8 @@ def save_network_data(info, filename="reports/network_log.csv"):
             "rssnr": info.get("rssnr"),
             "latency_ms": info.get("latency_ms"),
             "reconnection_time_s": info.get("reconnection_time_s"),
-            **quality
+            **quality,
+            "phase": info.get("phase")
         }
 
         writer.writerow(row)

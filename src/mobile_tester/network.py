@@ -79,7 +79,8 @@ def get_network_info():
         else states[-1] if states else None
     )
 
-    # Procura as métricas do bloco principal de sinal LTE.
+
+    # Primeiro tenta obter as métricas do sinal principal LTE.
     signal = re.search(
         r"mSignalStrength=SignalStrength:\{.*?"
         r"mLte=CellSignalStrengthLte:.*?"
@@ -89,6 +90,18 @@ def get_network_info():
         registry,
         re.DOTALL
     )
+
+    # Se o sinal principal estiver inválido, procura a célula LTE registrada.
+    if not signal:
+        signal = re.search(
+            r"mRegistered=YES.*?"
+            r"CellSignalStrengthLte:.*?"
+            r"rsrp=(-?\d+).*?"
+            r"rsrq=(-?\d+).*?"
+            r"rssnr=(-?\d+)",
+            registry,
+            re.DOTALL
+        )
 
     rsrp = None
     rsrq = None
